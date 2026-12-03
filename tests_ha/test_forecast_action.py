@@ -197,6 +197,12 @@ async def test_reconfigure_invalid_unchanged(hass, http, coords):
     await hass.config_entries.async_unload(e.entry_id)
 
 
+def prefix(device_name):
+    from awesomeversion import AwesomeVersion
+    from homeassistant.const import __version__
+    return device_name + ' ' if AwesomeVersion(__version__) >= AwesomeVersion('2026.11.0') else ''
+
+
 async def test_reconfigure_name_identity_and_reload(hass, http):
     e = entry(hass)
     c = await setup(hass, e)
@@ -215,7 +221,9 @@ async def test_reconfigure_name_identity_and_reload(hass, http):
         assert {k: (v.unique_id, v.entity_id) for k, v in registered(hass, e).items()} == original_ids
         assert e.runtime_data.storage.path.read_bytes() == before
         assert (await forecast(hass, e.entry_id))['location_name'] == name
-        assert hass.states.get(items['pm25_forecast'].entity_id).name == 'My forecast'
+        # The user's entity name is kept. HA 2026.11 and newer show it after the device
+        # name, which follows the title.
+        assert hass.states.get(items['pm25_forecast'].entity_id).name == prefix(name) + 'My forecast'
     assert old_task.done() and c.task is None and not c._listeners
     assert len(http[1]) == 7
     await hass.config_entries.async_unload(e.entry_id)

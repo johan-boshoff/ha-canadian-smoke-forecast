@@ -1,10 +1,12 @@
 """Small forecast summaries; never observations or independent data fetchers."""
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, EntityCategory, UnitOfDensity
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from ._vendor.canadian_smoke.models import Location
+from .const import DEVICE_MODEL, DOMAIN
 from .projection import project_forecast
 
 
@@ -36,8 +38,9 @@ PM25_UNIT = UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
 
 
 class SmokeEntity(CoordinatorEntity, SensorEntity):
+    """One device per location; entities carry a short translated name after it."""
     _attr_attribution = 'Data Source: Environment and Climate Change Canada'
-    _attr_icon = 'mdi:weather-hazy'
+    _attr_has_entity_name = True
     # No state_class: values are rolling forecasts, not measurements, so they stay
     # out of long-term statistics.
 
@@ -45,6 +48,11 @@ class SmokeEntity(CoordinatorEntity, SensorEntity):
         super().__init__(coordinator, context=entry.entry_id)
         self.entry = entry
         self.entry_id = entry.entry_id
+        # The device takes the location's title; renames are applied in __init__.py.
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)}, name=entry.title,
+            model=DEVICE_MODEL, entry_type=DeviceEntryType.SERVICE,
+        )
 
     @property
     def snapshot(self):
@@ -74,14 +82,11 @@ class SmokeEntity(CoordinatorEntity, SensorEntity):
 
 class SmokeForecastSensor(SmokeEntity):
     _attr_native_unit_of_measurement = PM25_UNIT
+    _attr_translation_key = 'pm25_forecast'
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator, entry)
         self._attr_unique_id = entry.entry_id + '_pm25_forecast'
-
-    @property
-    def name(self):
-        return self.entry.title + ' wildfire smoke forecast PM2.5'
 
     @property
     def available(self):
@@ -118,13 +123,14 @@ class SmokeForecastSensor(SmokeEntity):
         return attributes
 
 
-# key: (name suffix, unit, device class, category, enabled by default)
+# key (also the translation key and unique ID suffix): (unit, device class, category,
+# enabled by default). Names are in strings.json, icons in icons.json.
 SUMMARIES = {
-    'peak_pm25': ('peak forecast PM2.5 among available hours', PM25_UNIT, None, None, True),
-    'forecast_status': ('forecast status', None, SensorDeviceClass.ENUM, EntityCategory.DIAGNOSTIC, True),
-    'peak_time': ('forecast peak time', None, SensorDeviceClass.TIMESTAMP, None, False),
-    'forecast_coverage': ('available forecast hours', 'h', None, EntityCategory.DIAGNOSTIC, False),
-    'model_initialization': ('model initialization', None, SensorDeviceClass.TIMESTAMP, EntityCategory.DIAGNOSTIC, False),
+    'peak_pm25': (PM25_UNIT, None, None, True),
+    'forecast_status': (None, SensorDeviceClass.ENUM, EntityCategory.DIAGNOSTIC, True),
+    'peak_time': (None, SensorDeviceClass.TIMESTAMP, None, False),
+    'forecast_coverage': ('h', None, EntityCategory.DIAGNOSTIC, False),
+    'model_initialization': (None, SensorDeviceClass.TIMESTAMP, EntityCategory.DIAGNOSTIC, False),
 }
 
 
@@ -132,8 +138,8 @@ class SmokeSummarySensor(SmokeEntity):
     def __init__(self, coordinator, entry, key):
         super().__init__(coordinator, entry)
         self.key = key
-        suffix, unit, device_class, category, enabled = SUMMARIES[key]
-        self.suffix = suffix
+        unit, device_class, category, enabled = SUMMARIES[key]
+        self._attr_translation_key = key
         self._attr_unique_id = entry.entry_id + '_' + key
         self._attr_native_unit_of_measurement = unit
         self._attr_device_class = device_class
@@ -141,12 +147,7 @@ class SmokeSummarySensor(SmokeEntity):
         self._attr_entity_registry_enabled_default = enabled
         if key == 'forecast_status':
             # Translated states; 'unavailable' stays reserved for real entity failure.
-            self._attr_translation_key = 'forecast_status'
             self._attr_options = ['ok', 'partial', 'stale', 'no_data']
-
-    @property
-    def name(self):
-        return self.entry.title + ' ' + self.suffix
 
     @property
     def available(self):
