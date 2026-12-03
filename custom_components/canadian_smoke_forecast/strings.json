@@ -31,13 +31,29 @@
   },
   "entity": {
     "sensor": {
+      "pm25_forecast": {
+        "name": "Wildfire smoke PM2.5"
+      },
+      "peak_pm25": {
+        "name": "Peak wildfire smoke PM2.5"
+      },
       "forecast_status": {
+        "name": "Forecast status",
         "state": {
           "ok": "OK",
           "partial": "Partial",
           "stale": "Stale",
           "no_data": "No data"
         }
+      },
+      "peak_time": {
+        "name": "Peak time"
+      },
+      "forecast_coverage": {
+        "name": "Available forecast hours"
+      },
+      "model_initialization": {
+        "name": "Model run"
       }
     }
   },

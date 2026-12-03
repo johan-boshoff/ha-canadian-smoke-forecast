@@ -2,10 +2,11 @@
 import asyncio
 import logging
 from awesomeversion import AwesomeVersion
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry, ConfigEntryChange
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, Platform, __version__
-from homeassistant.helpers import config_validation as cv
-from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.loader import async_get_integration
 from homeassistant.exceptions import ConfigEntryNotReady, ConfigEntryError
 from ._vendor.canadian_smoke import Location
@@ -70,8 +71,28 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.warning(
             '%d forecast locations share one request budget sized for %d; '
             'forecasts may be incomplete', len(coordinator.locations), MAX_LOCATIONS)
+    entry.async_on_unload(_async_follow_title(hass, entry))
     coordinator.start()
     return True
+
+
+@callback
+def _async_follow_title(hass: HomeAssistant, entry: ConfigEntry):
+    """Keep the location's device named after the entry title.
+
+    Reconfigure reloads the entry, but Rename in the entry menu only changes the
+    title, so follow every entry update. A name the user gave the device wins.
+    """
+    @callback
+    def changed(change: ConfigEntryChange, changed_entry: ConfigEntry) -> None:
+        if change is not ConfigEntryChange.UPDATED or changed_entry.entry_id != entry.entry_id:
+            return
+        registry = dr.async_get(hass)
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+            if (DOMAIN, entry.entry_id) in device.identifiers and device.name != entry.title:
+                registry.async_update_device(device.id, name=entry.title)
+
+    return async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, changed)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -52,7 +52,7 @@ def payload():
         if source.startswith(component):
             name = source[len(component):]
             allowed = (re.fullmatch(r'[a-z_]+\.py', name)
-                       or name in ('manifest.json', 'strings.json', 'services.yaml')
+                       or name in ('manifest.json', 'strings.json', 'icons.json', 'services.yaml')
                        or re.fullmatch(r'translations/[a-zA-Z_-]+\.json', name)
                        or re.fullmatch(r'brand/(dark_)?icon(@2x)?\.png', name))
         else:
@@ -65,7 +65,7 @@ def payload():
     files['_vendor/__init__.py'] = b'"""Generated library bundle; edit src/canadian_smoke instead."""\n'
     files['LICENSE'] = read_source('LICENSE')
     required = {'manifest.json', '__init__.py', 'config_flow.py', 'sensor.py',
-                'coordinator.py', 'services.yaml', 'translations/en.json',
+                'coordinator.py', 'services.yaml', 'icons.json', 'translations/en.json',
                 '_vendor/canadian_smoke/__init__.py', '_vendor/canadian_smoke/collector.py'}
     if not required <= files.keys():
         raise ValueError(f'Missing runtime files: {required - files.keys()}')

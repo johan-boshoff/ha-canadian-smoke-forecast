@@ -743,7 +743,7 @@ async def test_scheduler_follows_up_after_hour_boundary(hass, http, freezer, mon
         assert dt_util.parse_datetime(row['retrieved_at']) == persisted[dt_util.parse_datetime(row['valid_time'])]
     assert view['forecast'][-1]['retrieved_at'] > max(row['retrieved_at'] for row in view['forecast'][:-1])
     assert min(persisted.values()) < dt_util.parse_datetime('2026-11-01T01:00:00Z')
-    main = hass.states.get('sensor.edmonton_wildfire_smoke_forecast_pm2_5')
+    main = hass.states.get('sensor.edmonton_wildfire_smoke_pm2_5')
     assert main.state == '25.0'  # The 02:00 prediction (even hours are 25).
     assert main.attributes['forecast_valid_time'] == '2026-11-01T02:00:00+00:00'
     assert main.attributes['retrieved_at'] == dt_util.parse_datetime(view['forecast'][0]['retrieved_at']).isoformat()

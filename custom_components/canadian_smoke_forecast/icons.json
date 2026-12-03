@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "sensor": {
+      "pm25_forecast": {
+        "default": "mdi:weather-hazy"
+      },
+      "peak_pm25": {
+        "default": "mdi:weather-hazy"
+      },
+      "forecast_status": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "ok": "mdi:check-circle-outline",
+          "partial": "mdi:circle-half-full",
+          "stale": "mdi:clock-alert-outline",
+          "no_data": "mdi:alert-circle-outline"
+        }
+      },
+      "forecast_coverage": {
+        "default": "mdi:counter"
+      }
+    }
+  }
+}

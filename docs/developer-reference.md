@@ -85,11 +85,13 @@ The two layers live in separate directories:
   - `storage.py`: the cache format and `JSONStore`, its file implementation.
   - `__main__.py`: the CLI.
 - **`custom_components/canadian_smoke_forecast/`** is the HA integration.
-  - `__init__.py`: entry setup and unload; sets the User-Agent.
+  - `__init__.py`: entry setup and unload; sets the User-Agent; keeps each
+    location's device named after the entry title.
   - `coordinator.py`: `SmokeCoordinator`, which schedules collections for all
     locations and holds the latest snapshots.
   - `config_flow.py`: adding and reconfiguring locations, and the location limit.
-  - `sensor.py`: the entities.
+  - `sensor.py`: the entities, one device per location. Entity names are in
+    `strings.json` (copied to `translations/en.json`), icons in `icons.json`.
   - `projection.py`: turns a snapshot into the six-hour view used by sensors and the
     action.
   - `services.py`: the `get_forecast` action.

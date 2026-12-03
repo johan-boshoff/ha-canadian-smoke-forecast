@@ -110,20 +110,21 @@ fifth would leave gaps in the forecasts, so it is refused. Disabled locations co
 toward the four.
 
 To change a location's name or coordinates, choose **Reconfigure** from its menu.
-It keeps its entities and their history. If you change the coordinates, the old
-forecast is cleared at once and the new one appears with the next update, normally
-within an hour. If you want separate history for a new place, add a new location
-instead.
+It keeps its entities and their history, and the location's device and sensor
+names follow the new name. If you change the coordinates, the old forecast is
+cleared at once and the new one appears with the next update, normally within an
+hour. If you want separate history for a new place, add a new location instead.
 
 ## Available entities
 
-Each location has these sensors, named after the location:
+Each location is a device, named after the location, with these sensors. Their
+names start with the device name, for example "Home Wildfire smoke PM2.5":
 
-- **Wildfire smoke forecast PM2.5:** the forecast smoke level for the next hour,
-  in µg/m³. It is unavailable when that hour's forecast is missing or stale.
-- **Peak forecast PM2.5 among available hours:** the highest forecast smoke level
-  in the next six hours. If some hours are missing, it is the highest of the hours
-  that are available, so the real peak could be higher.
+- **Wildfire smoke PM2.5:** the forecast smoke level for the next hour, in µg/m³.
+  It is unavailable when that hour's forecast is missing or stale.
+- **Peak wildfire smoke PM2.5:** the highest forecast smoke level in the next six
+  hours. If some hours are missing, it is the highest of the hours that are
+  available, so the real peak could be higher.
 - **Forecast status:** how complete and current the forecast is, not how healthy
   the air is:
   - `ok`: all six hours are forecast.
@@ -145,11 +146,10 @@ Three more sensors are turned off by default. To use one, find it under
 **Settings → Devices & services → Entities** (you may need to show disabled
 entities) and enable it in its settings:
 
-- **Forecast peak time:** when the peak forecast smoke level is expected.
+- **Peak time:** when the peak forecast smoke level is expected.
 - **Available forecast hours:** how many of the next six hours have a forecast
   (0–6), including stale ones.
-- **Model initialization:** when ECCC's model started the run that produced the
-  forecast.
+- **Model run:** when ECCC's model started the run that produced the forecast.
 
 The sensors show only the current forecast. Their history shows how the forecast
 changed over time, not a chart of the hours ahead; for the hour-by-hour forecast,
