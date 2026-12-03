@@ -1,0 +1,12 @@
+{
+  "domain": "canadian_smoke_forecast",
+  "name": "Canadian Smoke Forecast",
+  "codeowners": ["@johan-boshoff"],
+  "config_flow": true,
+  "documentation": "https://github.com/johan-boshoff/ha-canadian-smoke-forecast",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/johan-boshoff/ha-canadian-smoke-forecast/issues",
+  "requirements": ["defusedxml>=0.7.1"],
+  "version": "0.3.1"
+}

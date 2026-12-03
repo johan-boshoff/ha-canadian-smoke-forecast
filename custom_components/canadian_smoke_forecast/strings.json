@@ -1,0 +1,56 @@
+{
+  "title": "Canadian Smoke Forecast",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Forecast location",
+        "description": "Configure an ECCC model forecast location. No connection is required to save. Predictions are total PM2.5 associated with smoke plumes, not observations or AQHI. Up to {max_locations} locations per installation share one request budget.",
+        "data": {
+          "name": "Location name",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure forecast location",
+        "description": "Change the name or coordinates. Existing entity history is retained. New coordinates may require scheduled requests; the shared cache and request limits are preserved. Add a separate location for separate history.",
+        "data": {
+          "name": "Location name",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Enter finite coordinates with the sampling box inside the poles and dateline (latitude ±89.9°, longitude ±179.9°)."
+    },
+    "abort": {
+      "already_configured": "This forecast location is already configured.",
+      "too_many_locations": "This installation already has {max_locations} forecast locations, the supported maximum. All locations share one budget of {daily_requests} ECCC requests per rolling 24 hours, and more locations would leave forecasts incomplete. Reconfigure or remove an existing location instead."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "forecast_status": {
+        "state": {
+          "ok": "OK",
+          "partial": "Partial",
+          "stale": "Stale",
+          "no_data": "No data"
+        }
+      }
+    }
+  },
+  "services": {
+    "get_forecast": {
+      "name": "Get forecast",
+      "description": "Read six future hourly PM2.5 predictions from memory without refreshing or requesting upstream data. Usable means fresh under the model-age policy, not safe air.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Forecast location",
+          "description": "Select a loaded Canadian Smoke Forecast location."
+        }
+      }
+    }
+  }
+}

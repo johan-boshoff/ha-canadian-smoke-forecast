@@ -1,0 +1,4 @@
+# Isolated developer environment only; Python >=3.14.2 required.
+homeassistant==2026.10.4
+pytest-homeassistant-custom-component==0.13.375
+defusedxml==0.7.1

@@ -1,0 +1,61 @@
+name: Quality and compatibility
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install . -r requirements/quality.txt
+      - run: python -I -c 'import canadian_smoke'
+      - run: python -m pip check
+      - run: python -m pytest tests -q --disable-socket --allow-unix-socket
+      - run: python -m ruff check src custom_components tools tests tests_ha
+  home-assistant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [minimum, current]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install uv==0.13.12
+      - if: matrix.target == 'minimum'
+        run: uv pip install --system -r requirements/ha-minimum.txt
+      - if: matrix.target == 'current'
+        run: uv pip install --system -r requirements/ha-current.txt
+      - run: uv pip check --system
+      - run: python tools/verify_release.py --output dist/ci-hacs
+      - run: python -m pytest tests_ha -q --disable-socket --allow-unix-socket
+        env:
+          SMOKE_TEST_ARCHIVE: dist/ci-hacs/canadian_smoke_forecast.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tested-hacs-${{ matrix.target }}
+          path: dist/ci-hacs/
+          if-no-files-found: error
+          retention-days: 14

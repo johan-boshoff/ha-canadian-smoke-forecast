@@ -1,0 +1,4 @@
+# Official fixtures from the exact HA 2026.12.0 release (not the unrelated PyPI package).
+homeassistant==2026.12.0
+pytest-homeassistant @ git+https://github.com/home-assistant/core.git@7574142344f54a1d052918c7ecb7c5172f2a7dcb#subdirectory=packages/pytest-homeassistant
+defusedxml==0.7.1
