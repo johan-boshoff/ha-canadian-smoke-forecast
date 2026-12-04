@@ -2,7 +2,7 @@
 
 Notable changes to the Canadian Smoke Forecast integration, newest first.
 
-## Unreleased
+## 0.4.0 - 2026-12-04
 
 - Each location is now a device, and its sensors have short names after the
   device name, following Home Assistant's naming conventions: "Wildfire smoke
